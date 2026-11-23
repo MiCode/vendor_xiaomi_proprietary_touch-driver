@@ -1,0 +1,51 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+KDIR := $(TOP)/kernel_platform/common
+
+
+LINUX_INC +=	-Iinclude/linux \
+		-Iinclude/linux/drm
+
+LINUX_INC +=	-I$(TOUCHFEATURE_ROOT) \
+
+CDEFINES +=	-Wall\
+	-Werror\
+	-D__linux__
+
+KBUILD_CPPFLAGS += $(CDEFINES)
+
+ccflags-y += $(LINUX_INC)
+
+ifeq ($(call cc-option-yn, -Wmaybe-uninitialized),y)
+EXTRA_CFLAGS += -Wmaybe-uninitialized
+endif
+
+#KBUILD_EXTRA_SYMBOLS +=$(OUT)/obj/vendor/qcom/opensource/display-drivers/msm/Module.symvers
+# ported from Android.mk
+$(info within KBUILD file KBUILD_EXTRA_SYMBOLS = $(KBUILD_EXTRA_SYMBOLS))
+
+ifeq ($(call cc-option-yn, -Wheader-guard),y)
+EXTRA_CFLAGS += -Wheader-guard
+endif
+
+
+#LINUXINCLUDE += -I$(MMRM_ROOT)/driver/src
+
+obj-m := focaltech_touch_3685g_1.o
+focaltech_touch_3685g_1-y := \
+	focaltech_core.o \
+	focaltech_ex_fun.o \
+	focaltech_ex_mode.o \
+	focaltech_gesture.o \
+	focaltech_esdcheck.o \
+	focaltech_point_report_check.o \
+	focaltech_proximity.o \
+	focaltech_debug.o \
+	focaltech_test/focaltech_test.o \
+	focaltech_test/focaltech_test_ini.o \
+	focaltech_test/supported_ic/focaltech_test_ft3685g.o \
+	focaltech_flash_spi.o \
+	focaltech_spi_v3.o
+
+
+CDEFINES += -DBUILD_TIMESTAMP=\"$(shell date -u +'%Y-%m-%dT%H:%M:%SZ')\"
