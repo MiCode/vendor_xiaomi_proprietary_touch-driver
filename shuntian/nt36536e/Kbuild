@@ -1,0 +1,60 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+TOUCH_PRODUCT:=p88
+
+$(info [$(TOUCH_PRODUCT)-tp-nt36536e:Kbuild] CONFIG_MI_DISP_NOTIFIER:$(CONFIG_MI_DISP_NOTIFIER))
+$(info [$(TOUCH_PRODUCT)-tp-nt36536e:Kbuild] CONFIG_MI_DISP_LHBM:$(CONFIG_MI_DISP_LHBM))
+$(info [$(TOUCH_PRODUCT)-tp-nt36536e:Kbuild] TOUCH_ROOT:$(TOUCH_ROOT),TOUCH_ROOT_PRODUCT:$(TOUCH_ROOT_PRODUCT),TOUCHFEATURE_ROOT:$(TOUCHFEATURE_ROOT))
+$(info [$(TOUCH_PRODUCT)-tp-nt36536e:Kbuild] FACTORY_BUILD:$(FACTORY_BUILD), CONFIG_FACTORY_BUILD:$(CONFIG_FACTORY_BUILD))
+$(info [$(TOUCH_PRODUCT)-tp-nt36536e:Kbuild] CONFIG_BUILD_PRODUCT_NAME:$(CONFIG_BUILD_PRODUCT_NAME))
+$(info [$(TOUCH_PRODUCT)-tp-nt36536e:Kbuild] DEVCIE_MODULES_INCLUDE:$(DEVCIE_MODULES_INCLUDE),LINUXINCLUDE:$(LINUXINCLUDE))
+
+LINUXINCLUDE := $(DEVCIE_MODULES_INCLUDE) $(LINUXINCLUDE)
+
+ifneq ($(TOUCHFEATURE_ROOT),)
+	-include $(TOUCHFEATURE_ROOT)/../config/xiaomi_touch.conf
+	LINUXINCLUDE += -include $(TOUCHFEATURE_ROOT)/../config/xiaomi_touch.h
+	ifeq (y, $(strip $(CONFIG_FACTORY_BUILD)))
+		LINUXINCLUDE += -include $(TOUCHFEATURE_ROOT)/../config/xiaomi_touch_factory.h
+	endif
+	# KBUILD_CPPFLAGS += -DTOUCH_THP_SUPPORT
+	KBUILD_CPPFLAGS += -DTOUCH_FOD_SUPPORT
+	$(info [$(TOUCH_PRODUCT)-tp-nt36536e:Kbuild] LINUXINCLUDE:$(LINUXINCLUDE), KBUILD_CPPFLAGS:$(KBUILD_CPPFLAGS))
+endif
+
+
+LINUX_INC +=	-Iinclude/linux \
+		-Iinclude/linux/drm
+
+LINUX_INC +=	-I$(TOUCH_ROOT) 
+
+CDEFINES +=	-Wall\
+	-Werror\
+	-D__linux__
+
+KBUILD_CPPFLAGS += $(CDEFINES)
+
+ccflags-y += $(LINUX_INC)
+
+ifeq ($(call cc-option-yn, -Wmaybe-uninitialized),y)
+EXTRA_CFLAGS += -Wmaybe-uninitialized
+endif
+
+#KBUILD_EXTRA_SYMBOLS +=$(OUT)/obj/vendor/qcom/opensource/display-drivers/msm/Module.symvers
+# ported from Android.mk
+$(info [$(TOUCH_PRODUCT)]within KBUILD file KBUILD_EXTRA_SYMBOLS = $(KBUILD_EXTRA_SYMBOLS))
+
+ifeq ($(call cc-option-yn, -Wheader-guard),y)
+EXTRA_CFLAGS += -Wheader-guard
+endif
+
+
+#LINUXINCLUDE += -I$(MMRM_ROOT)/driver/src
+
+
+obj-m := nt36536e_touch_shuntian.o
+nt36536e_touch_shuntian-y := \
+	nt36xxx_ext_proc.o \
+	nt36xxx_fw_update.o \
+	nt36xxx_mp_ctrlram.o \
+	nt36xxx.o
