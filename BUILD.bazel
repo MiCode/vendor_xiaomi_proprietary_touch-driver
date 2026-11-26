@@ -1,0 +1,47 @@
+load("//build/kernel/kleaf:kernel.bzl", "ddk_headers")
+
+package(
+    default_visibility = [
+        "//visibility:public"],
+)
+
+ddk_headers(
+    name = "xiaomi_touch_headers",
+    hdrs = glob([
+            "xiaomi/*.h"
+        ]
+    ),
+    includes = [
+        "xiaomi"
+    ]
+)
+
+ddk_headers(
+    name = "shuntian_nt_headers",
+    hdrs = glob([
+            "shuntian/nt36536e/*.h",
+            "shuntian/nt36536e/**/*.h",
+            "shuntian/nt36536e/**/*.i",
+        ]
+    ),
+    includes = [
+        "shuntian/nt36536e",
+    ]
+)
+
+ddk_headers(
+    name = "touch_drivers_headers",
+    hdrs = [":shuntian_nt_headers", ":xiaomi_touch_headers"]
+)
+
+print("touch_drivers_headers")
+
+config_setting(
+    name = "factory_build_v1",
+        values = {
+        "define": "FACTORY_BUILD=1",
+    },
+)
+
+load(":target.bzl", "define_touch_target")
+define_touch_target()
