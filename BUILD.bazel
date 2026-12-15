@@ -1,0 +1,49 @@
+load("//build/kernel/kleaf:kernel.bzl", "ddk_headers")
+
+package(
+    default_visibility = [
+        "//visibility:public"],
+)
+
+ddk_headers(
+    name = "p11u_focal_headers",
+    hdrs = glob([
+            "p11u/focaltech_3683/*.h",
+            "p11u/focaltech_3683/**/*.h",
+            "p11u/focaltech_3683/**/*.i",
+            "p11u/qts/*.h",
+        ]
+    ),
+    includes = [
+        "p11u/focaltech_3683",
+        "p11u/qts",
+    ]
+)
+
+ddk_headers(
+    name = "xiaomi_touch_headers",
+    hdrs = glob([
+            "xiaomi/*.h"
+        ]
+    ),
+    includes = [
+        "xiaomi"
+    ]
+)
+
+ddk_headers(
+    name = "touch_drivers_headers",
+    hdrs = ["p11u_focal_headers", ":xiaomi_touch_headers"]
+)
+
+print("touch_drivers_headers")
+
+config_setting(
+    name = "factory_build_v1",
+        values = {
+        "define": "FACTORY_BUILD=1",
+    },
+)
+
+load(":target.bzl", "define_touch_target")
+define_touch_target()
